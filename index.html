@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HydrogenOS — Investor Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@300;400;500&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #06090a;
+  --s1: #0b1012;
+  --s2: #111a1d;
+  --border: #1c2b2f;
+  --border2: #243438;
+  --green: #00e5a0;
+  --green-dim: #00634a;
+  --green-glow: rgba(0,229,160,0.1);
+  --green-glow2: rgba(0,229,160,0.05);
+  --blue: #38b6ff;
+  --amber: #ffb938;
+  --text: #ddeee8;
+  --muted: #4a7060;
+  --muted2: #6a9080;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Geist', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Ambient background */
+body::after {
+  content:'';
+  position:fixed;
+  top:-200px; left:50%;
+  transform:translateX(-50%);
+  width:800px; height:500px;
+  background: radial-gradient(ellipse, rgba(0,229,160,0.04) 0%, transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── INTRO SCREEN ── */
+#introScreen {
+  position:fixed;inset:0;z-index:200;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:0;
+  transition: opacity 0.8s ease;
+}
+
+.intro-eyebrow {
+  font-family:'Geist Mono',monospace;
+  font-size:11px;letter-spacing:3px;
+  color:var(--green);text-transform:uppercase;
+  opacity:0;animation:fadeIn 0.6s 0.3s forwards;
+  margin-bottom:20px;
+}
+
+.intro-title {
+  font-family:'Instrument Serif',serif;
+  font-size:clamp(52px,7vw,88px);
+  line-height:1;letter-spacing:-2px;
+  text-align:center;
+  opacity:0;animation:riseIn 0.9s 0.5s forwards;
+  margin-bottom:12px;
+}
+
+.intro-title em {
+  font-style:italic;color:var(--green);
+}
+
+.intro-sub {
+  font-size:16px;color:var(--muted2);
+  font-weight:300;letter-spacing:0.3px;
+  text-align:center;max-width:420px;
+  opacity:0;animation:fadeIn 0.6s 1s forwards;
+  margin-bottom:48px;
+}
+
+.intro-btn {
+  padding:16px 40px;
+  background:var(--green);
+  border:none;border-radius:8px;
+  color:#020f09;
+  font-family:'Geist',sans-serif;
+  font-size:15px;font-weight:600;
+  cursor:pointer;letter-spacing:0.3px;
+  opacity:0;animation:fadeIn 0.6s 1.3s forwards;
+  transition:all 0.2s;
+  position:relative;overflow:hidden;
+}
+
+.intro-btn::after {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);
+}
+
+.intro-btn:hover {
+  transform:translateY(-2px);
+  box-shadow:0 12px 40px rgba(0,229,160,0.3);
+}
+
+.intro-stats {
+  display:flex;gap:48px;
+  opacity:0;animation:fadeIn 0.6s 1.6s forwards;
+  margin-top:48px;
+  padding-top:48px;
+  border-top:1px solid var(--border);
+}
+
+.istat { text-align:center; }
+.istat-num {
+  font-family:'Instrument Serif',serif;
+  font-size:36px;color:var(--green);
+  display:block;margin-bottom:4px;
+}
+.istat-label {
+  font-size:12px;color:var(--muted);
+  font-family:'Geist Mono',monospace;
+  letter-spacing:1px;
+}
+
+@keyframes fadeIn { to{opacity:1} }
+@keyframes riseIn { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+
+/* ── MAIN APP ── */
+#app {
+  display:none;
+  min-height:100vh;
+  flex-direction:column;
+}
+
+/* Header */
+header {
+  position:sticky;top:0;z-index:50;
+  height:60px;
+  display:flex;align-items:center;
+  padding:0 32px;
+  border-bottom:1px solid var(--border);
+  background:rgba(6,9,10,0.92);
+  backdrop-filter:blur(16px);
+  gap:20px;
+}
+
+.hlogo {
+  display:flex;align-items:center;gap:10px;
+  font-family:'Instrument Serif',serif;
+  font-size:20px;letter-spacing:-0.5px;
+}
+
+.hlogo-mark {
+  width:30px;height:30px;border-radius:7px;
+  background:var(--green);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Geist Mono',monospace;
+  font-size:11px;font-weight:500;color:#020f09;
+}
+
+.hlogo em { color:var(--green);font-style:normal; }
+
+.hdivider { width:1px;height:20px;background:var(--border);margin:0 4px; }
+
+.hnav {
+  display:flex;gap:4px;margin-left:8px;
+}
+
+.hnav-item {
+  padding:6px 14px;border-radius:6px;
+  font-size:13px;color:var(--muted2);
+  cursor:pointer;transition:all 0.15s;
+  font-family:'Geist Mono',monospace;font-size:12px;
+}
+
+.hnav-item:hover { color:var(--text);background:var(--s2); }
+.hnav-item.active { color:var(--green);background:var(--green-glow); }
+
+.hright { margin-left:auto;display:flex;align-items:center;gap:12px; }
+
+.demo-badge {
+  font-family:'Geist Mono',monospace;font-size:10px;
+  padding:4px 10px;border-radius:4px;
+  background:rgba(255,185,56,0.1);
+  border:1px solid rgba(255,185,56,0.25);
+  color:var(--amber);letter-spacing:1px;
+}
+
+.live-dot {
+  display:flex;align-items:center;gap:7px;
+  font-family:'Geist Mono',monospace;font-size:11px;
+  color:var(--green);
+}
+
+.pulse-dot {
+  width:7px;height:7px;border-radius:50%;
+  background:var(--green);
+  animation:livePulse 2s infinite;
+}
+
+@keyframes livePulse {
+  0%,100%{box-shadow:0 0 0 0 rgba(0,229,160,0.4)}
+  50%{box-shadow:0 0 0 6px rgba(0,229,160,0)}
+}
+
+/* ── SCENARIO SELECTOR ── */
+.scenario-bar {
+  background:var(--s1);
+  border-bottom:1px solid var(--border);
+  padding:20px 32px;
+}
+
+.scenario-label {
+  font-family:'Geist Mono',monospace;font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:12px;
+}
+
+.scenarios {
+  display:flex;gap:10px;flex-wrap:wrap;
+}
+
+.scenario-card {
+  display:flex;align-items:center;gap:10px;
+  padding:12px 18px;
+  border:1px solid var(--border);border-radius:10px;
+  background:var(--s2);cursor:pointer;
+  transition:all 0.2s;
+  font-size:13px;
+}
+
+.scenario-card:hover {
+  border-color:var(--green-dim);
+  background:var(--green-glow2);
+}
+
+.scenario-card.active {
+  border-color:var(--green);
+  background:var(--green-glow);
+  color:var(--green);
+}
+
+.sc-num {
+  font-family:'Geist Mono',monospace;font-size:10px;
+  width:20px;height:20px;border-radius:4px;
+  background:var(--border);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+
+.scenario-card.active .sc-num {
+  background:var(--green);color:#020f09;
+}
+
+/* ── MAIN LAYOUT ── */
+.layout {
+  display:grid;
+  grid-template-columns:300px 1fr 280px;
+  flex:1;
+  min-height:calc(100vh - 60px - 89px);
+}
+
+/* Left panel */
+.left-panel {
+  border-right:1px solid var(--border);
+  background:var(--s1);
+  padding:24px 16px;
+  display:flex;flex-direction:column;gap:20px;
+  overflow-y:auto;
+}
+
+.panel-title {
+  font-family:'Geist Mono',monospace;font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);padding:0 8px;margin-bottom:8px;
+}
+
+.context-card {
+  border:1px solid var(--border);border-radius:10px;
+  background:var(--s2);overflow:hidden;
+}
+
+.cc-header {
+  padding:12px 14px;border-bottom:1px solid var(--border);
+  font-size:12px;font-weight:500;
+  display:flex;align-items:center;gap:8px;
+}
+
+.cc-body { padding:14px; }
+
+.context-item {
+  display:flex;justify-content:space-between;
+  align-items:center;padding:7px 0;
+  border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+.context-item:last-child { border-bottom:none; }
+.ci-label { color:var(--muted2); }
+.ci-val { font-family:'Geist Mono',monospace;font-size:11px;color:var(--text); }
+.ci-val.green { color:var(--green); }
+.ci-val.amber { color:var(--amber); }
+
+.rag-sources { display:flex;flex-direction:column;gap:6px; }
+
+.rag-source {
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;
+  border:1px solid var(--border);border-radius:7px;
+  background:var(--bg);font-size:11px;
+}
+
+.rs-dot {
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);flex-shrink:0;
+  opacity:0.5;transition:opacity 0.3s;
+}
+
+.rs-dot.active { opacity:1;animation:livePulse 1.5s infinite; }
+.rs-name { color:var(--muted2);flex:1; }
+.rs-score {
+  font-family:'Geist Mono',monospace;
+  color:var(--green);font-size:10px;
+}
+
+/* Center chat */
+.chat-panel {
+  display:flex;flex-direction:column;
+  background:var(--bg);
+}
+
+.chat-messages {
+  flex:1;padding:32px;
+  display:flex;flex-direction:column;gap:28px;
+  overflow-y:auto;min-height:400px;
+  scroll-behavior:smooth;
+}
+
+.chat-messages::-webkit-scrollbar{width:3px}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.msg { display:flex;gap:14px;animation:slideUp 0.4s ease; }
+@keyframes slideUp {
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:none}
+}
+
+.msg.user { flex-direction:row-reverse; }
+
+.av {
+  width:34px;height:34px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Geist Mono',monospace;font-size:11px;
+  font-weight:500;flex-shrink:0;
+}
+
+.msg.user .av {
+  background:var(--s2);border:1px solid var(--border);
+  color:var(--muted2);
+}
+
+.msg.assistant .av {
+  background:var(--green);color:#020f09;font-weight:600;
+}
+
+.bubble-wrap {
+  display:flex;flex-direction:column;gap:8px;
+  max-width:68%;
+}
+
+.msg.user .bubble-wrap { align-items:flex-end; }
+
+.bubble {
+  padding:16px 20px;border-radius:12px;
+  font-size:14px;line-height:1.75;
+}
+
+.msg.user .bubble {
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:12px 4px 12px 12px;
+}
+
+.msg.assistant .bubble {
+  background:var(--s1);border:1px solid var(--border2);
+  border-radius:4px 12px 12px 12px;
+}
+
+.bubble strong { color:var(--green);font-weight:600; }
+.bubble .section-head {
+  display:block;
+  font-family:'Geist Mono',monospace;font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted2);margin:14px 0 6px;
+}
+.bubble .section-head:first-child { margin-top:0; }
+
+.bubble ul { padding-left:18px;margin:6px 0; }
+.bubble li { margin:4px 0; }
+.bubble .highlight {
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--green-glow);
+  border:1px solid var(--green-dim);
+  border-radius:4px;padding:2px 8px;
+  font-family:'Geist Mono',monospace;font-size:12px;
+  color:var(--green);margin:2px 0;
+}
+
+.msg-footer {
+  display:flex;align-items:center;gap:8px;
+}
+
+.verified-chip {
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:'Geist Mono',monospace;font-size:10px;
+  padding:3px 8px;border-radius:4px;
+  background:var(--green-glow);border:1px solid var(--green-dim);
+  color:var(--green);
+}
+
+.time-chip {
+  font-family:'Geist Mono',monospace;font-size:10px;
+  color:var(--muted);
+}
+
+/* Typing animation */
+.typing-bubble {
+  display:flex;gap:6px;align-items:center;
+  padding:16px 20px;
+  background:var(--s1);border:1px solid var(--border2);
+  border-radius:4px 12px 12px 12px;
+}
+
+.typing-dot {
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+  animation:typBounce 1.2s infinite;
+}
+
+.typing-dot:nth-child(2){animation-delay:0.2s}
+.typing-dot:nth-child(3){animation-delay:0.4s}
+
+@keyframes typBounce {
+  0%,60%,100%{transform:translateY(0);opacity:0.3}
+  30%{transform:translateY(-7px);opacity:1}
+}
+
+/* Input */
+.chat-input-area {
+  padding:20px 32px 24px;
+  border-top:1px solid var(--border);
+  background:var(--s1);
+}
+
+.input-row {
+  display:flex;gap:12px;align-items:flex-end;
+  background:var(--s2);
+  border:1px solid var(--border2);
+  border-radius:12px;padding:12px 16px;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+
+.input-row:focus-within {
+  border-color:var(--green-dim);
+  box-shadow:0 0 0 3px var(--green-glow2);
+}
+
+#chatInput {
+  flex:1;background:none;border:none;outline:none;
+  color:var(--text);
+  font-family:'Geist',sans-serif;font-size:14px;
+  resize:none;max-height:100px;line-height:1.6;
+  min-height:22px;
+}
+#chatInput::placeholder{color:var(--muted)}
+
+.send-btn {
+  width:36px;height:36px;border-radius:8px;
+  background:var(--green);border:none;
+  cursor:pointer;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;
+  color:#020f09;transition:all 0.15s;
+}
+.send-btn:hover{transform:scale(1.06);box-shadow:0 4px 16px rgba(0,229,160,0.3)}
+.send-btn:disabled{background:var(--border);cursor:not-allowed;transform:none;box-shadow:none}
+
+.send-btn svg{width:15px;height:15px}
+
+.input-hint {
+  font-family:'Geist Mono',monospace;font-size:10px;
+  color:var(--muted);text-align:center;margin-top:10px;
+  letter-spacing:0.5px;
+}
+
+/* Right panel */
+.right-panel {
+  border-left:1px solid var(--border);
+  background:var(--s1);
+  padding:24px 16px;
+  display:flex;flex-direction:column;gap:20px;
+  overflow-y:auto;
+}
+
+.metric-grid { display:flex;flex-direction:column;gap:8px; }
+
+.metric-card {
+  border:1px solid var(--border);border-radius:10px;
+  background:var(--s2);padding:14px;
+}
+
+.metric-label {
+  font-family:'Geist Mono',monospace;font-size:10px;
+  letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:6px;
+}
+
+.metric-value {
+  font-family:'Instrument Serif',serif;
+  font-size:28px;line-height:1;
+  margin-bottom:4px;
+}
+
+.metric-value.green{color:var(--green)}
+.metric-value.amber{color:var(--amber)}
+.metric-value.blue{color:var(--blue)}
+
+.metric-sub {
+  font-size:11px;color:var(--muted2);
+}
+
+.timeline-list { display:flex;flex-direction:column; }
+
+.tl-item {
+  display:flex;gap:12px;padding:10px 0;
+  border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+.tl-item:last-child{border-bottom:none}
+
+.tl-marker {
+  display:flex;flex-direction:column;align-items:center;
+  gap:4px;flex-shrink:0;
+}
+
+.tl-dot {
+  width:8px;height:8px;border-radius:50%;
+  background:var(--border2);flex-shrink:0;
+  margin-top:4px;
+}
+
+.tl-dot.done { background:var(--green); }
+.tl-dot.current {
+  background:var(--amber);
+  animation:livePulse 1.5s infinite;
+}
+
+.tl-line {
+  width:1px;flex:1;min-height:20px;
+  background:var(--border);
+}
+
+.tl-content { flex:1; }
+.tl-phase {
+  font-weight:500;margin-bottom:2px;
+  color:var(--text);
+}
+.tl-phase.done{color:var(--muted2)}
+.tl-dur {
+  font-family:'Geist Mono',monospace;font-size:10px;
+  color:var(--muted);
+}
+
+/* Scenario highlight bar */
+.scenario-info {
+  background:linear-gradient(135deg,var(--green-glow),var(--green-glow2));
+  border:1px solid var(--green-dim);
+  border-radius:10px;padding:14px;
+}
+
+.si-title {
+  font-size:12px;font-weight:600;
+  color:var(--green);margin-bottom:4px;
+}
+
+.si-desc {
+  font-size:11px;color:var(--muted2);line-height:1.5;
+}
+
+/* Progress bar */
+.progress-bar {
+  height:3px;background:var(--border);
+  border-radius:2px;overflow:hidden;margin-top:8px;
+}
+.progress-fill {
+  height:100%;background:var(--green);
+  border-radius:2px;transition:width 1s ease;
+}
+
+</style>
+</head>
+<body>
+
+<!-- INTRO SCREEN -->
+<div id="introScreen">
+  <div class="intro-eyebrow">Investor Demo · HydrogenOS v1.0</div>
+  <h1 class="intro-title">The <em>execution brain</em><br>for green hydrogen</h1>
+  <p class="intro-sub">AI-powered project intelligence that compresses hydrogen plant timelines from years to months.</p>
+  <button class="intro-btn" onclick="launchDemo()">View Live Demo →</button>
+  <div class="intro-stats">
+    <div class="istat">
+      <span class="istat-num">5 MMT</span>
+      <span class="istat-label">India 2030 Target</span>
+    </div>
+    <div class="istat">
+      <span class="istat-num">60%</span>
+      <span class="istat-label">Faster Execution</span>
+    </div>
+    <div class="istat">
+      <span class="istat-num">₹4.2Cr</span>
+      <span class="istat-label">Avg Consulting Saved</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <header>
+    <div class="hlogo">
+      <div class="hlogo-mark">H₂</div>
+      Hydrogen<em>OS</em>
+    </div>
+    <div class="hdivider"></div>
+    <nav class="hnav">
+      <div class="hnav-item active">Execution Intelligence</div>
+      <div class="hnav-item">Knowledge Base</div>
+      <div class="hnav-item">Project Tracker</div>
+      <div class="hnav-item">Expert Network</div>
+    </nav>
+    <div class="hright">
+      <span class="demo-badge">INVESTOR DEMO</span>
+      <div class="live-dot"><div class="pulse-dot"></div>AI Engine Live</div>
+    </div>
+  </header>
+
+  <!-- SCENARIO SELECTOR -->
+  <div class="scenario-bar">
+    <div class="scenario-label">Choose a demo scenario</div>
+    <div class="scenarios">
+      <div class="scenario-card active" onclick="loadScenario(0,this)">
+        <div class="sc-num">01</div>
+        Hindalco — Electrolyzer Selection
+      </div>
+      <div class="scenario-card" onclick="loadScenario(1,this)">
+        <div class="sc-num">02</div>
+        JSW Steel — Pilot Roadmap
+      </div>
+      <div class="scenario-card" onclick="loadScenario(2,this)">
+        <div class="sc-num">03</div>
+        NTPC — Risk Assessment
+      </div>
+      <div class="scenario-card" onclick="loadScenario(3,this)">
+        <div class="sc-num">04</div>
+        Free Exploration
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- LEFT PANEL -->
+    <aside class="left-panel">
+      <div>
+        <div class="panel-title">Project Context</div>
+        <div class="context-card">
+          <div class="cc-header">🏭 <span id="projectName">Hindalco Renukoot</span></div>
+          <div class="cc-body">
+            <div class="context-item"><span class="ci-label">Plant Type</span><span class="ci-val" id="ctx-type">Aluminium Smelter</span></div>
+            <div class="context-item"><span class="ci-label">Target Capacity</span><span class="ci-val green" id="ctx-cap">2 MW Pilot</span></div>
+            <div class="context-item"><span class="ci-label">Renewable Source</span><span class="ci-val" id="ctx-re">Solar + Grid</span></div>
+            <div class="context-item"><span class="ci-label">MNRE Scheme</span><span class="ci-val amber" id="ctx-scheme">NGHM Phase I</span></div>
+            <div class="context-item"><span class="ci-label">Status</span><span class="ci-val green" id="ctx-status">Pre-FEED</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-title">RAG Knowledge Retrieved</div>
+        <div class="rag-sources" id="ragSources">
+          <div class="rag-source"><div class="rs-dot active"></div><span class="rs-name">IEA Electrolysis Report 2024</span><span class="rs-score">0.94</span></div>
+          <div class="rag-source"><div class="rs-dot active"></div><span class="rs-name">MNRE NGHM Guidelines v2</span><span class="rs-score">0.91</span></div>
+          <div class="rag-source"><div class="rs-dot"></div><span class="rs-name">Hindalco Pilot Case Study</span><span class="rs-score">0.88</span></div>
+          <div class="rag-source"><div class="rs-dot"></div><span class="rs-name">PEM vs ALK Comparison DB</span><span class="rs-score">0.85</span></div>
+          <div class="rag-source"><div class="rs-dot"></div><span class="rs-name">PESO Safety Standards 2023</span><span class="rs-score">0.79</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CHAT -->
+    <main class="chat-panel">
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="chat-input-area">
+        <div class="input-row">
+          <textarea id="chatInput" placeholder="Ask anything about your hydrogen project…" rows="1"
+            onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="handleSend()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+        <div class="input-hint">ENTER to send · SHIFT+ENTER for new line · Try the scenario prompts above</div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL -->
+    <aside class="right-panel">
+
+      <div class="scenario-info" id="scenarioInfo">
+        <div class="si-title">📍 Scenario: Electrolyzer Selection</div>
+        <div class="si-desc">Hindalco needs to select the right electrolyzer technology for a 2 MW green hydrogen pilot at their Renukoot aluminium plant.</div>
+        <div class="progress-bar"><div class="progress-fill" id="scenarioProgress" style="width:20%"></div></div>
+      </div>
+
+      <div>
+        <div class="panel-title">Impact Metrics</div>
+        <div class="metric-grid">
+          <div class="metric-card">
+            <div class="metric-label">Time Saved vs Consulting</div>
+            <div class="metric-value green" id="metTimeSaved">8 wks</div>
+            <div class="metric-sub">Technology selection phase</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Est. Cost Savings</div>
+            <div class="metric-value amber" id="metCostSaved">₹42L</div>
+            <div class="metric-sub">vs. traditional consulting fees</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Knowledge Sources Used</div>
+            <div class="metric-value blue" id="metSources">5</div>
+            <div class="metric-sub">Expert-validated documents</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-title">Implementation Timeline</div>
+        <div class="timeline-list" id="timelineList">
+          <div class="tl-item">
+            <div class="tl-marker"><div class="tl-dot done"></div><div class="tl-line"></div></div>
+            <div class="tl-content"><div class="tl-phase done">Technology Assessment</div><div class="tl-dur">Weeks 1–2 · Done</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-marker"><div class="tl-dot current"></div><div class="tl-line"></div></div>
+            <div class="tl-content"><div class="tl-phase">Vendor Shortlisting</div><div class="tl-dur">Weeks 3–5 · Active</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-marker"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-content"><div class="tl-phase">FEED & Permitting</div><div class="tl-dur">Months 2–4</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-marker"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-content"><div class="tl-phase">Procurement</div><div class="tl-dur">Months 4–7</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-marker"><div class="tl-dot"></div></div>
+            <div class="tl-content"><div class="tl-phase">Commissioning</div><div class="tl-dur">Months 8–10</div></div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+</div>
+
+<script>
+// ── SCRIPTED SCENARIOS ──
+const SCENARIOS = [
+  {
+    name: "Hindalco Renukoot",
+    ctx: { type:"Aluminium Smelter", cap:"2 MW Pilot", re:"Solar + Grid", scheme:"NGHM Phase I", status:"Pre-FEED" },
+    info: { title:"📍 Scenario: Electrolyzer Selection", desc:"Hindalco needs to select the right electrolyzer technology for a 2 MW green hydrogen pilot at their Renukoot aluminium plant." },
+    metrics: { time:"8 wks", cost:"₹42L", sources:"5" },
+    opening: { user: "We're planning a 2 MW green hydrogen pilot at our aluminium smelter. Should we go with PEM or Alkaline electrolyzers?", delay: 800 },
+    response: `<span class="section-head">Recommendation</span>
+For your 2 MW aluminium smelter pilot at Renukoot, <strong>PEM (Proton Exchange Membrane)</strong> is the stronger choice — here's why.
+
+<span class="section-head">Key Reasons for PEM</span>
+<ul>
+<li><strong>Variable power handling</strong> — your solar input will fluctuate; PEM responds in milliseconds vs. minutes for alkaline. Critical for grid-tied operation.</li>
+<li><strong>Compact footprint</strong> — 2 MW PEM stack fits ~40% smaller than alkaline equivalent. Easier to retrofit into existing plant layout.</li>
+<li><strong>High-purity output</strong> — PEM produces 99.999% pure H₂, suitable for direct DRI applications if you scale.</li>
+<li><strong>Faster ramp-up</strong> — cold start in under 5 minutes vs. 30–60 min for alkaline. Better for intermittent operation.</li>
+</ul>
+
+<span class="section-head">Where Alkaline Would Win</span>
+<ul>
+<li>If you had stable baseload power (no solar intermittency)</li>
+<li>At scale >10 MW, where alkaline CAPEX advantage becomes significant (~30% cheaper per MW)</li>
+</ul>
+
+<span class="section-head">Shortlisted Vendors for India</span>
+<ul>
+<li><strong>Nel Hydrogen</strong> — strong India presence, 2 MW containerised units available</li>
+<li><strong>ITM Power</strong> — MNRE-approved, Gigastack PEM, good for pilot phase</li>
+<li><strong>ACME + OHMIUM</strong> — India-manufactured PEM, eligible for PLI incentives</li>
+</ul>
+
+<span class="highlight">⚡ HydrogenOS Verdict: PEM · OHMIUM or Nel · Target LCOH ₹280–320/kg at pilot scale</span>`
+  },
+  {
+    name: "JSW Steel Vijayanagar",
+    ctx: { type:"Steel Plant (DRI)", cap:"5 MW Pilot", re:"Wind + Solar", scheme:"NGHM Phase II", status:"Feasibility" },
+    info: { title:"📍 Scenario: Pilot Roadmap", desc:"JSW Steel needs a realistic 12-month implementation roadmap for a 5 MW green hydrogen pilot to decarbonise their DRI process." },
+    metrics: { time:"14 wks", cost:"₹1.1Cr", sources:"7" },
+    opening: { user: "Give me a realistic 12-month roadmap for our 5 MW green H2 pilot at JSW Vijayanagar for DRI application.", delay: 800 },
+    response: `<span class="section-head">12-Month Execution Roadmap</span>
+For JSW Vijayanagar's 5 MW pilot targeting DRI decarbonisation, here is a phased execution plan.
+
+<span class="section-head">Phase 1 — Foundation (Months 1–2)</span>
+<ul>
+<li><strong>Month 1:</strong> Technology lock-in (PEM recommended for DRI variable demand), electrolyzer RFQ to 4 vendors, appoint FEED consultant</li>
+<li><strong>Month 2:</strong> PESO site inspection, MNRE NGHM application submission, wind+solar resource assessment, H₂ piping route survey</li>
+</ul>
+
+<span class="section-head">Phase 2 — Engineering & Permits (Months 3–5)</span>
+<ul>
+<li>FEED completion + P&ID drawings</li>
+<li>PESO hazardous area classification approval</li>
+<li>BIS IS 15935 compliance review for storage</li>
+<li>Electrolyzer LOI + delivery schedule locked</li>
+</ul>
+
+<span class="section-head">Phase 3 — Procurement & Civil (Months 5–8)</span>
+<ul>
+<li>Electrolyzer stack delivery (allow 14–18 weeks lead time from European vendors)</li>
+<li>Compressor, storage tanks, control systems procurement</li>
+<li>Civil foundation works, electrical interconnection</li>
+</ul>
+
+<span class="section-head">Phase 4 — Commissioning (Months 9–12)</span>
+<ul>
+<li>Mechanical completion and pre-commissioning checks</li>
+<li>H₂ safety trials, PESO final inspection</li>
+<li>Integration with DRI feed — target 5% H₂ blend first, scale to 30%</li>
+<li>Performance data collection for Phase II scale-up case</li>
+</ul>
+
+<span class="highlight">⚡ Critical path item: PESO approval — initiate in Month 1, not Month 3</span>
+<br><span class="highlight">📊 CAPEX estimate: ₹18–22 Cr for 5 MW pilot including civil works</span>`
+  },
+  {
+    name: "NTPC Simhadri",
+    ctx: { type:"Thermal Power + Green H₂", cap:"10 MW Pilot", re:"Solar Farm", scheme:"SECI Tender", status:"Risk Review" },
+    info: { title:"📍 Scenario: Risk Assessment", desc:"NTPC is reviewing risks before committing ₹80Cr to a 10 MW green hydrogen pilot collocated with their Simhadri solar farm." },
+    metrics: { time:"6 wks", cost:"₹68L", sources:"9" },
+    opening: { user: "What are the top risks we should assess before committing ₹80 Cr to our 10 MW H2 pilot at Simhadri?", delay: 800 },
+    response: `<span class="section-head">Top Risk Assessment — 10 MW Pilot at ₹80 Cr</span>
+Before committing, NTPC Simhadri should stress-test these five risk categories.
+
+<span class="section-head">1. Technology Risk (HIGH)</span>
+<ul>
+<li><strong>Electrolyzer degradation rate</strong> — PEM stacks degrade 0.5–2% per year. At 10 MW, stack replacement every 7–10 yrs costs ₹12–15 Cr. Model this in OPEX.</li>
+<li><strong>System integration complexity</strong> — solar variability + 10 MW electrolyzer + compression + storage is a complex control problem. Require vendors to demonstrate >500 hours at similar scale before LOI.</li>
+</ul>
+
+<span class="section-head">2. Regulatory Risk (MEDIUM-HIGH)</span>
+<ul>
+<li><strong>PESO clearance delays</strong> — average 8–14 months in India. This is your #1 schedule risk. Appoint a dedicated regulatory liaison on Day 1.</li>
+<li><strong>SECI tender terms may shift</strong> — NGHM policy is still evolving. Lock in subsidy quantum before financial close.</li>
+</ul>
+
+<span class="section-head">3. Offtake Risk (MEDIUM)</span>
+<ul>
+<li>10 MW produces ~4 tonnes/day H₂. Do you have a committed internal or external offtaker at guaranteed volumes? Without this, storage costs balloon.</li>
+<li>Recommendation: blend 20–30% into existing gas infrastructure as guaranteed baseload while market develops.</li>
+</ul>
+
+<span class="section-head">4. Supply Chain Risk (MEDIUM)</span>
+<ul>
+<li>European electrolyzer lead times: 14–22 months. India-manufactured (OHMIUM, ACME) at 8–12 months.</li>
+<li>For ₹80 Cr commitment, split order between one international + one domestic vendor to de-risk delivery.</li>
+</ul>
+
+<span class="section-head">5. Financial Risk (LOW-MEDIUM)</span>
+<ul>
+<li>LCOH at 10 MW pilot will be ₹350–420/kg — not competitive yet. This is a learning investment, not a commercial project. Frame it as such internally.</li>
+<li>Plan Phase II at 100 MW before ROI breakeven is realistic.</li>
+</ul>
+
+<span class="highlight">⚡ Biggest risk to address NOW: PESO regulatory timeline — start immediately</span>`
+  },
+  {
+    name: "Free Exploration",
+    ctx: { type:"—", cap:"—", re:"—", scheme:"—", status:"—" },
+    info: { title:"💬 Free Exploration", desc:"Ask anything about green hydrogen projects — technology, economics, regulations, integration, or roadmaps." },
+    metrics: { time:"—", cost:"—", sources:"—" },
+    opening: null,
+    response: null
+  }
+];
+
+let currentScenario = 0;
+let isTyping = false;
+let apiKey = null; // Will use scripted responses primarily
+
+function launchDemo() {
+  document.getElementById('introScreen').style.opacity = '0';
+  setTimeout(() => {
+    document.getElementById('introScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('app').style.flexDirection = 'column';
+    loadScenario(0, document.querySelector('.scenario-card'));
+  }, 800);
+}
+
+function loadScenario(idx, el) {
+  document.querySelectorAll('.scenario-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentScenario = idx;
+
+  const s = SCENARIOS[idx];
+
+  // Update context panel
+  document.getElementById('projectName').textContent = s.name;
+  document.getElementById('ctx-type').textContent = s.ctx.type;
+  document.getElementById('ctx-cap').textContent = s.ctx.cap;
+  document.getElementById('ctx-re').textContent = s.ctx.re;
+  document.getElementById('ctx-scheme').textContent = s.ctx.scheme;
+  document.getElementById('ctx-status').textContent = s.ctx.status;
+
+  // Update scenario info
+  document.getElementById('scenarioInfo').querySelector('.si-title').textContent = s.info.title;
+  document.getElementById('scenarioInfo').querySelector('.si-desc').textContent = s.info.desc;
+
+  // Update metrics
+  document.getElementById('metTimeSaved').textContent = s.metrics.time;
+  document.getElementById('metCostSaved').textContent = s.metrics.cost;
+  document.getElementById('metSources').textContent = s.metrics.sources;
+
+  // Clear chat
+  document.getElementById('chatMessages').innerHTML = '';
+
+  // Auto-play opening scenario
+  if (s.opening) {
+    setTimeout(() => {
+      appendMsg('user', s.opening.user);
+      setTimeout(() => {
+        showTyping();
+        // Activate RAG sources progressively
+        activateRagSources();
+        const delay = s.response.length * 12 + 1200;
+        setTimeout(() => {
+          removeTyping();
+          appendMsg('assistant', s.response, true);
+          updateProgress(60);
+        }, Math.min(delay, 3500));
+      }, 600);
+    }, s.opening.delay);
+  }
+
+  updateProgress(20);
+}
+
+function activateRagSources() {
+  const dots = document.querySelectorAll('.rs-dot');
+  dots.forEach((d, i) => {
+    setTimeout(() => d.classList.add('active'), i * 300);
+  });
+}
+
+function updateProgress(pct) {
+  document.getElementById('scenarioProgress').style.width = pct + '%';
+}
+
+function appendMsg(role, html, isHTML) {
+  const area = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+
+  const av = document.createElement('div');
+  av.className = 'av';
+  av.textContent = role === 'user' ? 'YOU' : 'H₂';
+
+  const bwrap = document.createElement('div');
+  bwrap.className = 'bubble-wrap';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  if (isHTML) {
+    bubble.innerHTML = html;
+  } else {
+    bubble.textContent = html;
+  }
+
+  bwrap.appendChild(bubble);
+
+  if (role === 'assistant') {
+    const footer = document.createElement('div');
+    footer.className = 'msg-footer';
+    footer.innerHTML = `
+      <div class="verified-chip">✓ Expert-validated</div>
+      <div class="time-chip">Just now · ${SCENARIOS[currentScenario].metrics.sources} sources</div>
+    `;
+    bwrap.appendChild(footer);
+  }
+
+  div.appendChild(av);
+  div.appendChild(bwrap);
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function showTyping() {
+  const area = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg assistant';
+  div.id = 'typingIndicator';
+
+  const av = document.createElement('div');
+  av.className = 'av';
+  av.textContent = 'H₂';
+  av.style.cssText = 'background:var(--green);color:#020f09;font-weight:600;';
+
+  const tb = document.createElement('div');
+  tb.className = 'typing-bubble';
+  tb.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+  div.appendChild(av);
+  div.appendChild(tb);
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+// Free-form input handling
+async function handleSend() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || isTyping) return;
+
+  input.value = '';
+  autoResize(input);
+  isTyping = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  appendMsg('user', text);
+  showTyping();
+  activateRagSources();
+  updateProgress(Math.min(80, (parseInt(document.getElementById('scenarioProgress').style.width)||20) + 20));
+
+  // Use scripted follow-up responses for demo scenarios, or a generic smart response
+  await new Promise(r => setTimeout(r, 2200));
+  removeTyping();
+
+  const followups = getFollowupResponse(text, currentScenario);
+  appendMsg('assistant', followups, true);
+
+  isTyping = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function getFollowupResponse(text, scenario) {
+  const t = text.toLowerCase();
+
+  if (t.includes('cost') || t.includes('capex') || t.includes('price') || t.includes('budget')) {
+    return `<span class="section-head">Project Economics Overview</span>
+For a pilot-scale green hydrogen project in India, here are validated cost benchmarks:
+
+<ul>
+<li><strong>PEM Electrolyzer CAPEX:</strong> ₹6–9 Cr per MW (imported); ₹4–6 Cr per MW (India-made, OHMIUM)</li>
+<li><strong>Balance of Plant:</strong> Typically 40–60% of electrolyzer cost (compression, storage, controls)</li>
+<li><strong>Civil & Installation:</strong> ₹1.5–2.5 Cr per MW for greenfield; less for brownfield</li>
+<li><strong>OPEX:</strong> Primarily power cost — at ₹4/kWh solar, LCOH is ₹290–340/kg at 2 MW scale</li>
+</ul>
+
+<span class="section-head">Path to Cost Reduction</span>
+<ul>
+<li>Scale to 10 MW+ to bring LCOH below ₹250/kg</li>
+<li>Use MNRE NGHM subsidy (₹50/kg incentive for green H₂ production)</li>
+<li>Captive renewable at ₹2.5–3/kWh brings LCOH to ₹180–220/kg by 2027</li>
+</ul>
+<span class="highlight">📊 Rule of thumb: ₹10–14 Cr per MW all-in for India pilot, including civil</span>`;
+  }
+
+  if (t.includes('vendor') || t.includes('supplier') || t.includes('oem') || t.includes('manufacturer')) {
+    return `<span class="section-head">Electrolyzer Vendors — India Market 2024</span>
+
+<span class="section-head">International (Premium)</span>
+<ul>
+<li><strong>Nel Hydrogen</strong> — Norwegian, strong service network, 2–20 MW containerized PEM</li>
+<li><strong>ITM Power</strong> — UK, MNRE approved, Gigastack platform, good for pilot</li>
+<li><strong>Cummins (HyLYZER)</strong> — US, alkaline, large installed base globally</li>
+</ul>
+
+<span class="section-head">India-Manufactured (PLI Eligible)</span>
+<ul>
+<li><strong>OHMIUM</strong> — Bengaluru, PEM, 1 MW modules, fastest delivery in India (10–14 weeks)</li>
+<li><strong>ACME Group</strong> — vertically integrated, own electrolyzer + RE + project development</li>
+<li><strong>GREENZO / LTTS JV</strong> — emerging, backed by L&T, focus on alkaline</li>
+</ul>
+
+<span class="section-head">Recommendation for Pilots</span>
+<ul>
+<li>Split between OHMIUM (fast delivery, India support) + one international vendor for technology diversity</li>
+<li>Insist on performance guarantees: >75% efficiency, >95% availability, <2% annual degradation</li>
+</ul>
+<span class="highlight">⚡ OHMIUM is currently the fastest path to commissioned H₂ in India</span>`;
+  }
+
+  if (t.includes('safety') || t.includes('peso') || t.includes('regulation') || t.includes('standard') || t.includes('permit')) {
+    return `<span class="section-head">India Regulatory Framework for Green H₂</span>
+
+<span class="section-head">Primary Approvals Required</span>
+<ul>
+<li><strong>PESO (Petroleum & Explosives Safety Organisation)</strong> — mandatory for H₂ storage >1 kg. Apply early — 8–14 month typical timeline.</li>
+<li><strong>BIS IS 15935</strong> — standard for H₂ gas cylinders and storage. Ensure vendor equipment is compliant.</li>
+<li><strong>MNRE NGHM Registration</strong> — required to access green H₂ incentives and subsidies.</li>
+<li><strong>State PCB NOC</strong> — varies by state. Rajasthan and Gujarat fastest; Karnataka moderate.</li>
+</ul>
+
+<span class="section-head">Key Safety Standards</span>
+<ul>
+<li>Hazardous area classification per IEC 60079 / IS 5572</li>
+<li>Minimum 7.5m exclusion zone around H₂ storage</li>
+<li>H₂ leak detection (IR sensors) mandatory per OSHA equivalents</li>
+<li>Pressure relief devices must be third-party certified</li>
+</ul>
+
+<span class="highlight">⚠️ Start PESO application in Month 1 — this is the #1 schedule risk in Indian H₂ projects</span>`;
+  }
+
+  // Generic smart fallback
+  return `<span class="section-head">HydrogenOS Analysis</span>
+Based on the knowledge base for <strong>${SCENARIOS[scenario].name}</strong> and your query, here is what the execution intelligence layer recommends:
+
+<ul>
+<li>This is a critical execution decision that depends on your specific plant configuration, power profile, and timeline constraints.</li>
+<li>HydrogenOS has retrieved <strong>${SCENARIOS[scenario].metrics.sources} validated knowledge sources</strong> relevant to this query.</li>
+<li>For a project of this scale, the key variables to assess are: technology readiness, regulatory timeline, CAPEX availability, and offtake certainty.</li>
+</ul>
+
+<span class="section-head">Recommended Next Step</span>
+<ul>
+<li>Run a structured <strong>Technology Selection Workshop</strong> using the HydrogenOS decision framework — typically 2 days vs. 6–8 weeks with traditional consultants.</li>
+<li>HydrogenOS can generate a customised implementation roadmap based on your plant parameters.</li>
+</ul>
+
+<span class="highlight">⚡ Want a full roadmap? Type "Generate roadmap for [your project]"</span>`;
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+</script>
+</body>
+</html>
